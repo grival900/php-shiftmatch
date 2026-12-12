@@ -1,0 +1,67 @@
+name: shiftmatch
+
+# app, worker and scheduler run the same code with a different command,
+# so they share this block.
+x-php: &php
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: dev
+  image: shiftmatch-dev
+  volumes:
+    - .:/var/www/html
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *php
+
+  # queue:listen picks up code changes without a restart. Production uses the faster queue:work.
+  worker:
+    <<: *php
+    command: php artisan queue:listen --tries=3
+    restart: unless-stopped
+
+  scheduler:
+    <<: *php
+    command: php artisan schedule:work
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.28-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  # These logins are for local development only and match .env.example.
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shiftmatch
+      POSTGRES_USER: shiftmatch
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U shiftmatch
+      interval: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: redis-cli ping
+      interval: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

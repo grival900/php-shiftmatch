@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+vendor
+tests
+bootstrap/cache/*.php
+storage/logs/*.log
+storage/framework/views/*.php
