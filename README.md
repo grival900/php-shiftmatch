@@ -15,7 +15,7 @@ docker compose run --rm app composer setup
 docker compose up -d
 ```
 
-Then open http://localhost:8080/up. A green "Application up" page means it works.
+Then open http://127.0.0.1:8080/up. A green "Application up" page means it works.
 
 ## Demo data
 
@@ -37,3 +37,18 @@ If you have `make`, the left column is shorter. `make setup` runs the three comm
 | `make seed` | `docker compose exec app php artisan migrate:fresh --seed` |
 | `make shell` | `docker compose exec app sh` |
 | `make logs` | `docker compose logs -f` |
+
+## Packages
+
+Packages are stored in a Docker volume, not in your local `vendor` folder, because that is much
+faster on Windows and macOS. After pulling changes to `composer.lock`, run:
+
+```
+docker compose exec app composer install
+```
+
+To give your editor a copy for autocomplete, run:
+
+```
+docker compose run --rm -v ./vendor:/export app cp -r vendor/. /export
+```

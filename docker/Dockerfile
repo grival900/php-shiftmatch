@@ -19,6 +19,9 @@ FROM base AS dev
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
+# compose.yaml mounts a volume here. It copies this folder's owner, so Composer can write to it.
+RUN mkdir vendor && chown app:app vendor
+
 USER app
 
 
