@@ -50,5 +50,5 @@ docker compose exec app composer install
 To give your editor a copy for autocomplete, run:
 
 ```
-docker compose run --rm -v ./vendor:/export app cp -r vendor/. /export
+docker compose run --rm --user root -v "${PWD}/vendor:/export" app cp -r vendor/. /export
 ```
