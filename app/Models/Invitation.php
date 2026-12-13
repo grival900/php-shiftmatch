@@ -15,6 +15,11 @@ class Invitation extends Model
     /** @use HasFactory<InvitationFactory> */
     use HasFactory;
 
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'status' => InvitationStatus::Pending->value,
+    ];
+
     /** @return BelongsTo<Shift, $this> */
     public function shift(): BelongsTo
     {

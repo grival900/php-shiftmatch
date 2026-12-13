@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -13,9 +14,11 @@ return new class extends Migration
             $table->foreignId('booking_id')->unique()->constrained();
             $table->dateTime('clock_in');
             $table->dateTime('clock_out')->nullable();
-            $table->string('status')->default('open');
+            $table->string('status');
             $table->timestamps();
         });
+
+        DB::statement('ALTER TABLE timesheets ADD CHECK (clock_out > clock_in)');
     }
 
     public function down(): void

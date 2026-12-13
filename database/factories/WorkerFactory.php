@@ -16,7 +16,7 @@ class WorkerFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'city' => fake()->randomElement(['Antwerp', 'Bruges', 'Brussels', 'Ghent', 'Leuven']),
+            'city' => fake()->randomElement(ShiftFactory::CITIES),
             'max_hours_per_week' => 40,
         ];
     }

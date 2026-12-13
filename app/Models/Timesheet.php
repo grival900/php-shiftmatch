@@ -15,6 +15,11 @@ class Timesheet extends Model
     /** @use HasFactory<TimesheetFactory> */
     use HasFactory;
 
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'status' => TimesheetStatus::Open->value,
+    ];
+
     /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo
     {

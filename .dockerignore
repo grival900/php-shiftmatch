@@ -1,8 +1,21 @@
-.git
+# Secrets and files that are created again inside the image
 .env
 .env.*
 vendor
-tests
 bootstrap/cache/*.php
 storage/logs/*.log
 storage/framework/views/*.php
+
+# Only needed for development
+.git
+.gitignore
+.gitattributes
+.editorconfig
+.dockerignore
+*.md
+Makefile
+compose.yaml
+docker
+phpstan.neon
+phpunit.xml
+tests

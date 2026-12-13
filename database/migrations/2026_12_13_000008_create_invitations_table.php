@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('shift_id')->constrained();
             $table->foreignId('worker_id')->index()->constrained();
             $table->unsignedTinyInteger('score');
-            $table->string('status')->default('pending');
+            $table->string('status');
             $table->timestamps();
 
             $table->unique(['shift_id', 'worker_id']);

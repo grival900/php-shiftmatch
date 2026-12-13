@@ -16,6 +16,11 @@ class Shift extends Model
     /** @use HasFactory<ShiftFactory> */
     use HasFactory;
 
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'status' => ShiftStatus::Open->value,
+    ];
+
     /** @return BelongsTo<Company, $this> */
     public function company(): BelongsTo
     {

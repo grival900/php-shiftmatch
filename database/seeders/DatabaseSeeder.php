@@ -16,7 +16,7 @@ use App\Models\Skill;
 use App\Models\Timesheet;
 use App\Models\User;
 use App\Models\Worker;
-use Carbon\CarbonInterface;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 
@@ -143,12 +143,15 @@ class DatabaseSeeder extends Seeder
                 ]);
 
             foreach ($daysAgo <= 6 ? $regulars : $newcomers as $worker) {
-                $this->completeShift($shift, $worker);
+                // Worker 1 always gets five stars, so the demo has at least one trusted worker.
+                $stars = $worker->is($workers->first()) ? 5 : fake()->numberBetween(3, 5);
+
+                $this->completeShift($shift, $worker, $stars);
             }
         }
     }
 
-    private function completeShift(Shift $shift, Worker $worker): void
+    private function completeShift(Shift $shift, Worker $worker, int $stars): void
     {
         Invitation::factory()->for($shift)->for($worker)->create(['status' => InvitationStatus::Accepted]);
 
@@ -160,15 +163,12 @@ class DatabaseSeeder extends Seeder
             'status' => TimesheetStatus::Approved,
         ]);
 
-        // Worker 1 always gets five stars, so the demo has at least one trusted worker.
-        $stars = $worker->user->email === 'worker1@example.com' ? 5 : fake()->numberBetween(3, 5);
-
         Rating::factory()->for($booking)->create(['stars' => $stars]);
     }
 
     /** Shifts start at 9:00 Belgian time. Call utc() before saving, because the database stores UTC. */
-    private function nineInTheMorning(): CarbonInterface
+    private function nineInTheMorning(): CarbonImmutable
     {
-        return now('Europe/Brussels')->toImmutable()->setTime(9, 0);
+        return now('Europe/Brussels')->setTime(9, 0);
     }
 }

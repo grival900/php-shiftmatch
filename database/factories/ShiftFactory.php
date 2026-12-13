@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\ShiftStatus;
 use App\Models\Company;
 use App\Models\Shift;
 use App\Models\Skill;
@@ -13,6 +12,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ShiftFactory extends Factory
 {
+    public const CITIES = ['Antwerp', 'Bruges', 'Brussels', 'Ghent', 'Leuven'];
+
     /** @return array<string, mixed> */
     public function definition(): array
     {
@@ -21,12 +22,11 @@ class ShiftFactory extends Factory
         return [
             'company_id' => Company::factory(),
             'skill_id' => Skill::factory(),
-            'location_city' => fake()->randomElement(['Antwerp', 'Bruges', 'Brussels', 'Ghent', 'Leuven']),
+            'location_city' => fake()->randomElement(self::CITIES),
             'starts_at' => $startsAt,
-            'ends_at' => $startsAt->copy()->addHours(6),
+            'ends_at' => $startsAt->addHours(6),
             'hourly_rate_cents' => fake()->numberBetween(1400, 2200),
             'spots' => fake()->numberBetween(1, 4),
-            'status' => ShiftStatus::Open,
         ];
     }
 }

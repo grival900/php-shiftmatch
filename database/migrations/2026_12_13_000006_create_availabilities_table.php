@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -19,6 +20,8 @@ return new class extends Migration
             $table->time('to_time');
             $table->timestamps();
         });
+
+        DB::statement('ALTER TABLE availabilities ADD CHECK (weekday BETWEEN 1 AND 7)');
     }
 
     public function down(): void
